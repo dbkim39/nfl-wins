@@ -96,7 +96,7 @@
         if (b.wins !== a.wins) return b.wins - a.wins;
         return b.diff - a.diff;
       }
-      // Default official pool tiebreakers: Wins -> Differential -> Ties/Footjobs
+      // Default official pool tiebreakers: Wins -> Differential -> Ties
       if (b.wins !== a.wins) return b.wins - a.wins;
       if (b.diff !== a.diff) return b.diff - a.diff;
       return b.ties - a.ties;
