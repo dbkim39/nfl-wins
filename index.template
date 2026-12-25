@@ -1,253 +1,89 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<style type="text/css">
-    table {
-        border: 1px solid #777;
-        border-collapse: collapse;
-    } 
-
-    table tr th,
-    table tr td {
-        border: 1px solid #777;
-    }
-
-	.textcol {
-		width: 150px;
-		text-align: center;
-	}
-	
-	.logo {
-		width: 100px;
-	}
-	
-	.logocol {
-		width: 100px;
-		text-align: center;
-	}
-</style>
-<title>##TITLE##</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Live standings, team records, point differentials, and tiebreakers for the Sunday Funday NFL Wins Pool." />
+  <title>##TITLE##</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2239'/%3E%3Cellipse cx='32' cy='32' rx='20' ry='12' transform='rotate(-35 32 32)' fill='%23b45309' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M24 38 L40 26 M28 31 L31 35 M33 27 L36 31' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=##RANDO##" />
 </head>
-
 <body>
-<h1>##TITLE##</h1>
-<div id="datalist"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="season-kicker">NFL Regular Season Standings</div>
+          <h1 class="site-title">##TITLE##</h1>
+        </div>
+        <nav class="header-nav" aria-label="Pool navigation">
+          <a href="2026.html" class="nav-pill active" aria-current="page">Sunday Funday</a>
+          <a href="alarm2026.html" class="nav-pill">Alarm Pool</a>
+          <a href="Archives/index.html" class="nav-pill">Archives</a>
+        </nav>
+      </div>
+      <div class="header-meta">
+        <div id="pool-summary" class="summary-stats"></div>
+        <div class="updated-stamp">Updated: ##DATE##</div>
+      </div>
+    </div>
+  </header>
 
-<script src="https://code.jquery.com/jquery-3.3.1.slim.js"></script>
-<script src="nfl.js?v=##RANDO##"></script>
-<script>
+  <main class="main-container">
+    <div class="controls-bar">
+      <div class="sort-group" role="group" aria-label="Sort standings">
+        <button type="button" id="sort-standings" class="sort-btn active" data-sort="standings" aria-pressed="true">Standings</button>
+        <button type="button" id="sort-diff" class="sort-btn" data-sort="diff" aria-pressed="false">Point Diff</button>
+        <button type="button" id="sort-pct" class="sort-btn" data-sort="pct" aria-pressed="false">Win %</button>
+      </div>
+      <span class="hint-text">Tap any entry for team splits</span>
+    </div>
 
-$(document).ready(function() {
-function sortByProperty(property){  
-   return function(a,b){  
-      if(a[property] > b[property])  
-         return -1;  
-      else if(a[property] < b[property])  
-         return 1;  
-  
-      return 0;  
-   }  
-}
+    <div class="board-header" aria-hidden="true">
+      <span class="col-center">#</span>
+      <span>Entry</span>
+      <span>Drafted Teams</span>
+      <span class="col-center">Wins</span>
+      <span class="col-right">Diff</span>
+      <span class="col-right" id="col-tie-label">Footjobs</span>
+      <span></span>
+    </div>
 
-data.sort(sortByProperty("Wins"));
-    var krieg = ["LAR","GB","LV"];
-    var doe = ["DET","NO","PIT"];
-    var mers = ["BAL","MIN","NYG"];
-    var nate = ["HOU","JAX","WAS"];
-    var jacobs = ["DAL","KC","CAR"];
-    var klimmer = ["NE","CHI","TEN"];
-    var mccain = ["CIN","IND","TB"];
-    var aj = ["LAC","CLE","SEA"];
-    var warsh = ["BUF","DEN","NYJ"];
-    var sweeris = ["PHI","SF","ATL"];
-    var undrafted = ["ARI","MIA"];
+    <div id="datalist" aria-live="polite"></div>
+  </main>
 
-    var main = '<table border=0 cellpadding=0 cellspacing=0><tbody>';
+  <footer class="site-footer">
+    <div class="legend-items">
+      <span class="legend-item"><span class="legend-dot clinched"></span> Clinched Playoffs</span>
+      <span class="legend-item"><span class="legend-dot eliminated"></span> Eliminated</span>
+      <span class="legend-item">Tiebreakers: Wins &rarr; Differential &rarr; Footjobs</span>
+    </div>
+    <div>Last Updated: ##DATE##</div>
+  </footer>
 
-    var kriegTbl = '<tr><th class="textcol">Team Carolina</th>';
-    var kriegWins = 0;
-    var kriegGames = 0;
-    var kriegDiff = 0;
-    var kriegFJ = 0;
-
-    var doeTbl = '<tr><th class="textcol">Double Ds</th>';
-    var doeWins = 0;
-    var doeGames = 0;
-    var doeDiff = 0;
-    var doeFJ = 0;
-
-    var mersTbl = '<tr><th class="textcol">Mers/Maroney</th>';
-    var mersWins = 0;
-    var mersGames = 0;
-    var mersDiff = 0;
-    var mersFJ = 0;
-
-    var nateTbl = '<tr><th class="textcol">Nate/Jordo</th>';
-    var nateWins = 0;
-    var nateGames = 0;
-    var nateDiff = 0;
-    var nateFJ = 0;
-
-    var jacobsTbl = '<tr><th class="textcol">Jeff Scott Fans</th>';
-    var jacobsWins = 0;
-    var jacobsGames = 0;
-    var jacobsDiff = 0;
-    var jacobsFJ = 0;
-
-    var klimmerTbl = '<tr><th class="textcol">Milk/Farts</th>';
-    var klimmerWins = 0;
-    var klimmerGames = 0;
-    var klimmerDiff = 0;
-    var klimmerFJ = 0;
-
-    var mccainTbl = '<tr><th class="textcol">McCain</th>';
-    var mccainWins = 0;
-    var mccainGames = 0;
-    var mccainDiff = 0;
-    var mccainFJ = 0;
-
-    var ajTbl = '<tr><th class="textcol">AJ/Jimmy</th>';
-    var ajWins = 0;
-    var ajGames = 0;
-    var ajDiff = 0;
-    var ajFJ = 0;
-
-    var warshTbl = '<tr><th class="textcol">Warshauer</th>';
-    var warshWins = 0;
-    var warshGames = 0;
-    var warshDiff = 0;
-    var warshFJ = 0;
-
-    var sweerisTbl = '<tr><th class="textcol">Team Michigan</th>';
-    var sweerisWins = 0;
-    var sweerisGames = 0;
-    var sweerisDiff = 0;
-    var sweerisFJ = 0;
-
-    var undraftedTbl = '<tr><th class="textcol">Undrafted</th>';
-    var undraftedWins = 0;
-    var undraftedGames = 0;
-    var undraftedDiff = 0;
-    var undraftedFJ = 0;
-
-    $.each(data, function() {
-		var team = this.Team;
-		var wins = this.Wins*1;
-		var losses = this.Losses*1;
-		var ties = this.Ties*1;
-		var net = this.NetPoints*1;
-		var rec = wins + '-' + losses;
-		if (ties > 0) {
-			rec += '-' + ties;
-		}
-		var rowData = '<td class="logocol"><img class="logo" src="./Logos/' + team.toLowerCase() + '.png"><br />' + rec + '</td>';
-		if (krieg.indexOf(team) >= 0 ) {
-			kriegTbl += rowData;
-			kriegWins += wins;
-			kriegGames += wins + losses + ties;
-			kriegFJ += ties;
-			kriegDiff += net;
-		} else if (doe.indexOf(team) >= 0 ) {
-			doeTbl += rowData;
-			doeWins += wins;
-			doeGames += wins + losses + ties;
-			doeFJ += ties;
-			doeDiff += net;
-		} else if (nate.indexOf(team) >= 0 ) {
-			nateTbl += rowData;
-			nateWins += wins;
-			nateGames += wins + losses + ties;
-			nateFJ += ties;
-			nateDiff += net;
-		} else if (mers.indexOf(team) >= 0 ) {
-			mersTbl += rowData;
-			mersWins += wins;
-			mersGames += wins + losses + ties;
-			mersFJ += ties;
-			mersDiff += net;
-		} else if (jacobs.indexOf(team) >= 0 ) {
-			jacobsTbl += rowData;
-			jacobsWins += wins;
-			jacobsGames += wins + losses + ties;
-			jacobsFJ += ties;
-			jacobsDiff += net;
-		} else if (klimmer.indexOf(team) >= 0 ) {
-			klimmerTbl += rowData;
-			klimmerWins += wins;
-			klimmerGames += wins + losses + ties;
-			klimmerFJ += ties;
-			klimmerDiff += net;
-		} else if (mccain.indexOf(team) >= 0 ) {
-			mccainTbl += rowData;
-			mccainWins += wins;
-			mccainGames += wins + losses + ties;
-			mccainFJ += ties;
-			mccainDiff += net;
-		} else if (aj.indexOf(team) >= 0 ) {
-			ajTbl += rowData;
-			ajWins += wins;
-			ajGames += wins + losses + ties;
-			ajFJ += ties;
-			ajDiff += net;
-		} else if (warsh.indexOf(team) >= 0 ) {
-			warshTbl += rowData;
-			warshWins += wins;
-			warshGames += wins + losses + ties;
-			warshFJ += ties;
-			warshDiff += net;
-		} else if (sweeris.indexOf(team) >= 0 ) {
-			sweerisTbl += rowData;
-			sweerisWins += wins;
-			sweerisGames += wins + losses + ties;
-			sweerisFJ += ties;
-			sweerisDiff += net;
-		} else if (undrafted.indexOf(team) >= 0 ) {
-			undraftedTbl += rowData;
-			undraftedWins += wins;
-			undraftedGames += wins + losses + ties;
-			undraftedFJ += ties;
-			undraftedDiff += net;
-		}
+  <script src="nfl.js?v=##RANDO##"></script>
+  <script src="pool.js?v=##RANDO##"></script>
+  <script>
+    renderPoolStandings({
+      tieLabel: "Footjobs",
+      tieShort: "FJ",
+      entries: [
+        { name: "Team Carolina", teams: ["LAR", "GB", "LV"] },
+        { name: "Double Ds", teams: ["DET", "NO", "PIT"] },
+        { name: "Mers/Maroney", teams: ["BAL", "MIN", "NYG"] },
+        { name: "Nate/Jordo", teams: ["HOU", "JAX", "WAS"] },
+        { name: "Jeff Scott Fans", teams: ["DAL", "KC", "CAR"] },
+        { name: "Milk/Farts", teams: ["NE", "CHI", "TEN"] },
+        { name: "McCain", teams: ["CIN", "IND", "TB"] },
+        { name: "AJ/Jimmy", teams: ["LAC", "CLE", "SEA"] },
+        { name: "Warshauer", teams: ["BUF", "DEN", "NYJ"] },
+        { name: "Team Michigan", teams: ["PHI", "SF", "ATL"] }
+      ],
+      undrafted: ["ARI", "MIA"]
     });
-    kriegTbl += '<td class="textcol"><strong>Total Wins: '+kriegWins+' ('+kriegGames+')<br />Differential: '+kriegDiff+'<br />Footjobs: '+kriegFJ+ '</strong></td></tr>';
-    doeTbl += '<td class="textcol"><strong>Total Wins: ' + doeWins + ' (' + doeGames +')<br />Differential: '+doeDiff+'<br />Footjobs: '+doeFJ+ '</strong></td></tr>';
-    mersTbl += '<td class="textcol"><strong>Total Wins: ' + mersWins + ' (' + mersGames +')<br />Differential: '+mersDiff+'<br />Footjobs: '+mersFJ+ '</strong></td></tr>';
-    nateTbl += '<td class="textcol"><strong>Total Wins: ' + nateWins + ' (' + nateGames +')<br />Differential: '+nateDiff+'<br />Footjobs: '+nateFJ+ '</strong></td></tr>';
-    jacobsTbl += '<td class="textcol"><strong>Total Wins: ' + jacobsWins + ' (' + jacobsGames +')<br />Differential: '+jacobsDiff+'<br />Footjobs: '+jacobsFJ+ '</strong></td></tr>';
-    klimmerTbl += '<td class="textcol"><strong>Total Wins: ' + klimmerWins + ' (' + klimmerGames +')<br />Differential: '+klimmerDiff+'<br />Footjobs: '+klimmerFJ+ '</strong></td></tr>';
-    mccainTbl += '<td class="textcol"><strong>Total Wins: ' + mccainWins + ' (' + mccainGames +')<br />Differential: '+mccainDiff+'<br />Footjobs: '+mccainFJ+ '</strong></td></tr>';
-    ajTbl += '<td class="textcol"><strong>Total Wins: ' + ajWins + ' (' + ajGames +')<br />Differential: '+ajDiff+'<br />Footjobs: '+ajFJ+ '</strong></td></tr>';
-    warshTbl += '<td class="textcol"><strong>Total Wins: ' + warshWins + ' (' + warshGames +')<br />Differential: '+warshDiff+'<br />Footjobs: '+warshFJ+ '</strong></td></tr>';
-    sweerisTbl += '<td class="textcol"><strong>Total Wins: ' + sweerisWins + ' (' + sweerisGames +')<br />Differential: '+sweerisDiff+'<br />Footjobs: '+sweerisFJ+ '</strong></td></tr>';
-    undraftedTbl += '<td></td><td class="textcol"><strong>Total Wins: ' + undraftedWins + ' (' + undraftedGames +')<br />Differential: '+undraftedDiff+'<br />Footjobs: '+undraftedFJ+ '</strong></td></tr>';
-    var winsArr = [
-        {wins: kriegWins, diff: kriegDiff, ties: kriegFJ, table: kriegTbl},
-        {wins: doeWins, diff: doeDiff, ties: doeFJ, table: doeTbl},
-        {wins: mersWins, diff: mersDiff, ties: mersFJ, table: mersTbl},
-        {wins: nateWins, diff: nateDiff, ties: nateFJ, table: nateTbl},
-        {wins: jacobsWins, diff: jacobsDiff, ties: jacobsFJ, table: jacobsTbl},
-        {wins: klimmerWins, diff: klimmerDiff, ties: klimmerFJ, table: klimmerTbl},
-        {wins: mccainWins, diff: mccainDiff, ties: mccainFJ, table: mccainTbl},
-        {wins: ajWins, diff: ajDiff, ties: ajFJ, table: ajTbl},
-        {wins: warshWins, diff: warshDiff, ties: warshFJ, table: warshTbl},
-        {wins: sweerisWins, diff: sweerisDiff, ties: sweerisFJ, table: sweerisTbl}
-        ];
-    winsArr.sort(function(a,b) {
-		if (a.wins < b.wins) return 1;
-		if (a.wins > b.wins) return -1;
-		if (a.diff < b.diff) return 1;
-		if (a.diff > b.diff) return -1;
-		if (a.ties < b.ties) return 1;
-		if (a.ties > b.ties) return -1;
-    });
-    $.each(winsArr, function() {
-        main += this.table;
-    });
-	main += undraftedTbl;
-    main += '</table>';
-    document.getElementById("datalist").innerHTML = main;
-});
-</script>
-
-<h3>Last Updated: ##DATE##</h3>
+  </script>
 </body>
 </html>
