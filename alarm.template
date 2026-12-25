@@ -19,11 +19,6 @@
           <div class="season-kicker">NFL Regular Season Standings</div>
           <h1 class="site-title">##TITLE##</h1>
         </div>
-        <nav class="header-nav" aria-label="Pool navigation">
-          <a href="2026.html" class="nav-pill">Sunday Funday</a>
-          <a href="alarm2026.html" class="nav-pill active" aria-current="page">Alarm Pool</a>
-          <a href="Archives/index.html" class="nav-pill">Archives</a>
-        </nav>
       </div>
       <div class="header-meta">
         <div id="pool-summary" class="summary-stats"></div>
