@@ -901,3 +901,58 @@ body {
     font-size: 1.4rem;
   }
 }
+
+/* ==================== COMPACT ARCHIVE & IFRAME SUPPORT ==================== */
+.entry-main.is-static {
+  cursor: default;
+}
+
+.entry-card.is-compact:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.entry-teams[data-team-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 760px) {
+  .board-header.is-compact {
+    grid-template-columns: 44px minmax(150px, 1.15fr) minmax(300px, 2.15fr) 82px 74px 66px;
+  }
+
+  .entry-teams[data-team-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entry-card.is-undrafted .entry-teams[data-team-count="2"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.in-iframe .site-header {
+  box-shadow: none;
+  border-bottom-width: 2px;
+}
+
+.in-iframe .header-inner {
+  padding: 12px 14px 10px;
+  gap: 8px;
+}
+
+.in-iframe .season-kicker,
+.in-iframe .header-nav {
+  display: none;
+}
+
+.in-iframe .site-title {
+  font-size: clamp(1.25rem, 3.6vw, 1.65rem);
+}
+
+.in-iframe .header-meta {
+  padding-top: 8px;
+}
+
+.in-iframe .main-container {
+  padding-top: 12px;
+}
+

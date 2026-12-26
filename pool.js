@@ -1,6 +1,20 @@
 (function () {
   "use strict";
 
+  if (window.self !== window.top) {
+    document.documentElement.classList.add("in-iframe");
+  }
+
+  var LOGO_ALIASES = {
+    OAK: "lv",
+    WSH: "was"
+  };
+
+  function logoUrl(abbr, logoBase) {
+    var key = LOGO_ALIASES[abbr] || abbr.toLowerCase();
+    return logoBase + key + ".png";
+  }
+
   function formatDiff(val) {
     if (val > 0) return "+" + val;
     return String(val);
@@ -66,7 +80,7 @@
     // Sort a manager's NFL teams by wins desc, then point diff desc
     teams.sort(function (a, b) {
       if (b.Wins !== a.Wins) return b.Wins - a.Wins;
-      return b.NetPoints - a.NetPoints;
+      return (Number(b.NetPoints) || 0) - (Number(a.NetPoints) || 0);
     });
 
     var winPct = games > 0 ? (wins + 0.5 * ties) / games : 0;
@@ -103,22 +117,27 @@
     });
   }
 
-  function renderTeamChip(t) {
+  function renderTeamChip(t, opts) {
     var abbr = t.Team;
     var rec = formatRecord(t);
-    var streak = formatStreak(Number(t.Streak) || 0);
-    var status = teamStatus(t);
-    var statusDot = status
-      ? '<span class="team-status-dot ' + status.key + '" title="' + escapeHtml(status.label) + '"></span>'
-      : "";
-    var streakHtml = streak
-      ? '<span class="team-streak ' + streak.cls + '">' + streak.text + "</span>"
-      : "";
+    var statusDot = "";
+    var streakHtml = "";
+
+    if (!opts.compact) {
+      var streak = formatStreak(Number(t.Streak) || 0);
+      var status = teamStatus(t);
+      if (status) {
+        statusDot = '<span class="team-status-dot ' + status.key + '" title="' + escapeHtml(status.label) + '"></span>';
+      }
+      if (streak) {
+        streakHtml = '<span class="team-streak ' + streak.cls + '">' + streak.text + "</span>";
+      }
+    }
 
     return (
-      '<div class="team-chip" title="' + escapeHtml(t.Name + " (" + rec + ")") + '">' +
+      '<div class="team-chip" title="' + escapeHtml((t.Name || abbr) + " (" + rec + ")") + '">' +
         statusDot +
-        '<img class="team-logo" src="./Logos/' + abbr.toLowerCase() + '.png" alt="' + escapeHtml(t.Name) + '" loading="lazy" />' +
+        '<img class="team-logo" src="' + logoUrl(abbr, opts.logoBase) + '" alt="' + escapeHtml(t.Name || abbr) + '" loading="lazy" />' +
         '<div class="team-rec-stack">' +
           '<div class="team-rec-line">' +
             '<span class="team-abbr">' + escapeHtml(abbr) + "</span>" +
@@ -130,7 +149,7 @@
     );
   }
 
-  function renderDetailRow(t) {
+  function renderDetailRow(t, opts) {
     var rec = formatRecord(t);
     var net = Number(t.NetPoints) || 0;
     var pf = Number(t.PointsFor) || 0;
@@ -144,10 +163,10 @@
 
     return (
       '<div class="detail-team-row">' +
-        '<img class="detail-logo" src="./Logos/' + t.Team.toLowerCase() + '.png" alt="' + escapeHtml(t.Name) + '" loading="lazy" />' +
+        '<img class="detail-logo" src="' + logoUrl(t.Team, opts.logoBase) + '" alt="' + escapeHtml(t.Name || t.Team) + '" loading="lazy" />' +
         '<div class="detail-team-info">' +
           '<div class="detail-team-name">' +
-            "<span>" + escapeHtml(t.Name) + "</span>" +
+            "<span>" + escapeHtml(t.Name || t.Team) + "</span>" +
             statusBadge +
           "</div>" +
           '<div class="detail-team-splits">' +
@@ -165,7 +184,7 @@
     );
   }
 
-  function renderCard(entry, rank, leaderWins, tieLabel, tieShort, isExpanded) {
+  function renderCard(entry, rank, leaderWins, opts, isExpanded) {
     var rankCls = "entry-rank";
     var rankText = String(rank);
     if (entry.isUndrafted) {
@@ -183,7 +202,7 @@
     if (!entry.isUndrafted) {
       var behind = leaderWins - entry.wins;
       if (rank === 1 && behind === 0) {
-        gbHtml = '<span class="gb-tag is-leader">Leader</span>';
+        gbHtml = '<span class="gb-tag is-leader">' + (opts.isFinal ? "Champion" : "Leader") + "</span>";
       } else if (behind === 0) {
         gbHtml = '<span class="gb-tag">Tied 1st</span>';
       } else {
@@ -191,51 +210,67 @@
       }
     }
 
-    var teamsHtml = entry.teams.map(renderTeamChip).join("");
-    var detailsHtml = entry.teams.map(renderDetailRow).join("");
+    var teamsHtml = entry.teams.map(function (t) { return renderTeamChip(t, opts); }).join("");
     var dCls = diffClass(entry.diff);
-    var cardCls = "entry-card" + (entry.isUndrafted ? " is-undrafted" : "") + (isExpanded ? " is-expanded" : "");
+    var cardCls =
+      "entry-card" +
+      (entry.isUndrafted ? " is-undrafted" : "") +
+      (opts.compact ? " is-compact" : "") +
+      (!opts.compact && isExpanded ? " is-expanded" : "");
     var pctStr = entry.winPct.toFixed(3).replace(/^0/, "");
+
+    var chevronHtml = opts.compact
+      ? ""
+      : '<span class="expand-chevron" aria-hidden="true">' +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none">' +
+            '<path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          "</svg>" +
+        "</span>";
+
+    var mainInner =
+      '<span class="' + rankCls + '" aria-label="' + (entry.isUndrafted ? "Undrafted" : "Rank " + rank) + '">' + rankText + "</span>" +
+      '<div class="entry-owner">' +
+        '<div class="owner-name-row">' +
+          '<span class="owner-name">' + escapeHtml(entry.name) + "</span>" +
+          gbHtml +
+        "</div>" +
+        '<div class="owner-submeta">' +
+          '<span class="mobile-only-stat diff-pill ' + dCls + '">Diff ' + formatDiff(entry.diff) + "</span>" +
+          "<span>" + entry.games + "G &middot; " + pctStr + "</span>" +
+          '<span class="mobile-only-stat">' + entry.ties + " " + escapeHtml(opts.tieShort) + "</span>" +
+        "</div>" +
+      "</div>" +
+      '<div class="entry-teams" data-team-count="' + entry.teams.length + '">' + teamsHtml + "</div>" +
+      '<div class="entry-stats">' +
+        '<div class="stat-wins" aria-label="' + entry.wins + ' total wins">' +
+          '<span class="wins-num">' + entry.wins + "</span>" +
+          '<span class="wins-unit">W</span>' +
+        "</div>" +
+        '<div class="stat-desktop-only stat-diff-col">' +
+          '<span class="stat-col-val diff-pill ' + dCls + '">' + formatDiff(entry.diff) + "</span>" +
+          '<span class="stat-col-sub">Diff</span>' +
+        "</div>" +
+        '<div class="stat-desktop-only stat-ties-col">' +
+          '<span class="stat-col-val">' + entry.ties + "</span>" +
+          '<span class="stat-col-sub">' + escapeHtml(opts.tieLabel) + "</span>" +
+        "</div>" +
+        chevronHtml +
+      "</div>";
+
+    var mainEl = opts.compact
+      ? '<div class="entry-main is-static">' + mainInner + "</div>"
+      : '<button type="button" class="entry-main" aria-expanded="' + (isExpanded ? "true" : "false") + '">' + mainInner + "</button>";
+
+    var detailsEl = opts.compact
+      ? ""
+      : '<div class="entry-details"><div class="detail-grid">' +
+          entry.teams.map(function (t) { return renderDetailRow(t, opts); }).join("") +
+        "</div></div>";
 
     return (
       '<article class="' + cardCls + '" data-entry="' + escapeHtml(entry.name) + '">' +
-        '<button type="button" class="entry-main" aria-expanded="' + (isExpanded ? "true" : "false") + '">' +
-          '<span class="' + rankCls + '" aria-label="' + (entry.isUndrafted ? "Undrafted" : "Rank " + rank) + '">' + rankText + "</span>" +
-          '<div class="entry-owner">' +
-            '<div class="owner-name-row">' +
-              '<span class="owner-name">' + escapeHtml(entry.name) + "</span>" +
-              gbHtml +
-            "</div>" +
-            '<div class="owner-submeta">' +
-              '<span class="mobile-only-stat diff-pill ' + dCls + '">Diff ' + formatDiff(entry.diff) + "</span>" +
-              "<span>" + entry.games + "G &middot; " + pctStr + "</span>" +
-              '<span class="mobile-only-stat">' + entry.ties + " " + escapeHtml(tieShort) + "</span>" +
-            "</div>" +
-          "</div>" +
-          '<div class="entry-teams">' + teamsHtml + "</div>" +
-          '<div class="entry-stats">' +
-            '<div class="stat-wins" aria-label="' + entry.wins + ' total wins">' +
-              '<span class="wins-num">' + entry.wins + "</span>" +
-              '<span class="wins-unit">W</span>' +
-            "</div>" +
-            '<div class="stat-desktop-only stat-diff-col">' +
-              '<span class="stat-col-val diff-pill ' + dCls + '">' + formatDiff(entry.diff) + "</span>" +
-              '<span class="stat-col-sub">Diff</span>' +
-            "</div>" +
-            '<div class="stat-desktop-only stat-ties-col">' +
-              '<span class="stat-col-val">' + entry.ties + "</span>" +
-              '<span class="stat-col-sub">' + escapeHtml(tieLabel) + "</span>" +
-            "</div>" +
-            '<span class="expand-chevron" aria-hidden="true">' +
-              '<svg width="16" height="16" viewBox="0 0 16 16" fill="none">' +
-                '<path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-              "</svg>" +
-            "</span>" +
-          "</div>" +
-        "</button>" +
-        '<div class="entry-details">' +
-          '<div class="detail-grid">' + detailsHtml + "</div>" +
-        "</div>" +
+        mainEl +
+        detailsEl +
       "</article>"
     );
   }
@@ -260,16 +295,27 @@
     var entries = config.entries.map(function (e) {
       return buildEntry(e, teamMap);
     });
-    var undraftedEntry = config.undrafted
+    var undraftedEntry = config.undrafted && config.undrafted.length
       ? buildEntry({ name: "Undrafted", teams: config.undrafted, isUndrafted: true }, teamMap)
       : null;
 
-    var tieLabel = config.tieLabel || "Ties";
-    var tieShort = config.tieShort || tieLabel;
+    var opts = {
+      logoBase: config.logoBase || "./Logos/",
+      tieLabel: config.tieLabel || "Ties",
+      tieShort: config.tieShort || config.tieLabel || "T",
+      compact: Boolean(config.compact),
+      isFinal: Boolean(config.isFinal)
+    };
+
     var currentSort = "standings";
     var expandedSet = {};
 
-    // Compute leader from official standings order
+    var boardHeader = document.querySelector(".board-header");
+    if (boardHeader && opts.compact) {
+      boardHeader.classList.add("is-compact");
+    }
+
+    // Compute leader/champion from official standings order
     var officialOrder = sortEntries(entries, "standings");
     var leader = officialOrder[0];
 
@@ -277,21 +323,26 @@
     if (summaryEl && leader) {
       var second = officialOrder[1];
       var leadMargin = second ? leader.wins - second.wins : 0;
-      var leadNote = leadMargin > 0 ? " (+" + leadMargin + ")" : " (Tied)";
+      var leadNote = leadMargin > 0 ? " (+" + leadMargin + ")" : " (Tiebreaker)";
+      var totalSeasonGames = config.seasonGames || (maxTeamGames <= 16 && opts.isFinal ? 16 : 17);
+      var seasonText = opts.isFinal
+        ? "Final &middot; " + maxTeamGames + " Games"
+        : maxTeamGames + " / " + totalSeasonGames + " Games";
+
       summaryEl.innerHTML =
         '<div class="summary-item">' +
-          '<span class="summary-label">Leader</span>' +
+          '<span class="summary-label">' + (opts.isFinal ? "Champion" : "Leader") + "</span>" +
           '<span class="summary-value">' + escapeHtml(leader.name) + " &middot; " + leader.wins + "W" + leadNote + "</span>" +
         "</div>" +
         '<div class="summary-item">' +
           '<span class="summary-label">Season</span>' +
-          '<span class="summary-value">' + maxTeamGames + " / 17 Games</span>" +
+          '<span class="summary-value">' + seasonText + "</span>" +
         "</div>";
     }
 
     var tieColHeader = document.getElementById("col-tie-label");
     if (tieColHeader) {
-      tieColHeader.textContent = tieLabel;
+      tieColHeader.textContent = opts.tieLabel;
     }
 
     function render() {
@@ -300,36 +351,37 @@
 
       var html = '<div class="standings-list">';
       sorted.forEach(function (entry, idx) {
-        html += renderCard(entry, idx + 1, leaderWins, tieLabel, tieShort, Boolean(expandedSet[entry.name]));
+        html += renderCard(entry, idx + 1, leaderWins, opts, Boolean(expandedSet[entry.name]));
       });
       html += "</div>";
 
       if (undraftedEntry) {
         html += '<div class="section-divider">Undrafted Teams</div>';
         html += '<div class="standings-list">';
-        html += renderCard(undraftedEntry, 0, leaderWins, tieLabel, tieShort, Boolean(expandedSet[undraftedEntry.name]));
+        html += renderCard(undraftedEntry, 0, leaderWins, opts, Boolean(expandedSet[undraftedEntry.name]));
         html += "</div>";
       }
 
       var container = document.getElementById("datalist");
       container.innerHTML = html;
 
-      // Wire expand/collapse toggles
-      var buttons = container.querySelectorAll(".entry-main");
-      buttons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var card = btn.closest(".entry-card");
-          var name = card.getAttribute("data-entry");
-          var willExpand = !card.classList.contains("is-expanded");
-          card.classList.toggle("is-expanded", willExpand);
-          btn.setAttribute("aria-expanded", willExpand ? "true" : "false");
-          if (willExpand) {
-            expandedSet[name] = true;
-          } else {
-            delete expandedSet[name];
-          }
+      if (!opts.compact) {
+        var buttons = container.querySelectorAll("button.entry-main");
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var card = btn.closest(".entry-card");
+            var name = card.getAttribute("data-entry");
+            var willExpand = !card.classList.contains("is-expanded");
+            card.classList.toggle("is-expanded", willExpand);
+            btn.setAttribute("aria-expanded", willExpand ? "true" : "false");
+            if (willExpand) {
+              expandedSet[name] = true;
+            } else {
+              delete expandedSet[name];
+            }
+          });
         });
-      });
+      }
     }
 
     // Wire sort buttons

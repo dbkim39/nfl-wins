@@ -3,184 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Historical standings archive for the Alarm NFL Wins Pool (2024–2026)." />
   <title>Alarm Wins Pool — Archives</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2239'/%3E%3Cellipse cx='32' cy='32' rx='20' ry='12' transform='rotate(-35 32 32)' fill='%23b45309' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M24 38 L40 26 M28 31 L31 35 M33 27 L36 31' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --primary: #013369;
-      --accent: #d50a0a;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 24px 28px;
-      border-radius: var(--radius);
+    .archive-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 4px 12px rgba(1, 51, 105, 0.15);
-      margin-bottom: 24px;
-    }
-
-    .title-group h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .title-group p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .view-toggle {
-      display: inline-flex;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 4px;
-      border-radius: 8px;
-    }
-
-    .view-toggle button {
-      background: transparent;
-      border: none;
-      color: #e2e8f0;
-      padding: 7px 14px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .view-toggle button.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-
-    .nav-link {
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 8px;
-      transition: background 0.15s ease;
-    }
-
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .nav-link.current-year {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .nav-link.current-year:hover {
-      background: #b50808;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .dropdown-bar {
       background: var(--surface);
-      padding: 16px 20px;
-      border-radius: var(--radius);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .select-wrapper {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 8px 10px;
+      flex: 1 1 220px;
+      min-width: 0;
     }
 
     .select-wrapper label {
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     select {
-      padding: 9px 14px;
-      font-size: 0.95rem;
+      flex: 1 1 180px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
       font-weight: 600;
-      color: var(--primary);
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      color: var(--navy-900);
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      min-width: 240px;
     }
 
     select:focus {
-      outline: 2px solid var(--primary);
+      outline: 2px solid var(--navy-700);
       border-color: transparent;
     }
 
     .open-direct {
-      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
       font-weight: 600;
-      color: var(--primary);
+      color: var(--navy-900);
       text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: #eff6ff;
-      transition: background 0.15s ease;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: #e8eef6;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
     }
 
     .open-direct:hover {
-      background: #dbeafe;
+      background: #d8e3f0;
     }
 
     .frame-container {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-md);
       overflow: hidden;
-      height: 78vh;
-      min-height: 550px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      height: 76vh;
+      min-height: 540px;
+      box-shadow: var(--shadow-sm);
     }
 
     iframe {
@@ -190,53 +107,56 @@
       display: block;
     }
 
-    .grid {
+    .seasons-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
     }
 
-    .card {
+    .season-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
+      border-radius: var(--radius-md);
+      padding: 16px;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      box-shadow: var(--shadow-sm);
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
-    .card:hover {
+    .season-card:hover {
       transform: translateY(-2px);
-      border-color: var(--primary);
-      box-shadow: 0 6px 16px rgba(1, 51, 105, 0.1);
+      border-color: var(--navy-700);
+      box-shadow: var(--shadow-md);
     }
 
-    .card.featured {
-      border-color: var(--accent);
-      background: #fffafa;
+    .season-card.featured {
+      border-color: var(--crimson);
+      background: #fffcfc;
     }
 
     .card-year {
-      font-size: 1.4rem;
+      font-family: var(--font-display);
+      font-size: 1.8rem;
       font-weight: 800;
-      color: var(--primary);
+      line-height: 1.05;
+      color: var(--navy-900);
     }
 
     .card-label {
-      font-size: 0.875rem;
-      color: var(--muted);
+      font-size: 0.8rem;
+      color: var(--text-muted);
       margin-top: 4px;
     }
 
     .card-footer {
-      margin-top: 16px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent);
+      margin-top: 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--crimson);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -245,34 +165,47 @@
     .hidden {
       display: none !important;
     }
+
+    @media (min-width: 760px) {
+      .seasons-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 14px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>Alarm Wins Pool Archives</h1>
-        <p>Historical Alarm standings by year</p>
-      </div>
-
-      <div class="controls">
-        <div class="view-toggle" role="group" aria-label="View mode">
-          <button id="btn-dropdown" class="active" type="button">Dropdown Viewer</button>
-          <button id="btn-static" type="button">All Years List</button>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="season-kicker">Historical Final Standings (2024 &ndash; 2026)</div>
+          <h1 class="site-title">Alarm Wins Pool Archives</h1>
         </div>
-        <a href="../alarm2026.html" class="nav-link current-year">2026 Alarm (Current) ↗</a>
+        <nav class="header-nav" aria-label="Archive navigation">
+          <a href="../alarm2026.html" class="nav-pill">&larr; Current Season</a>
+        </nav>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="archive-controls">
+      <div class="sort-group" role="group" aria-label="View mode">
+        <button id="btn-dropdown" class="sort-btn active" type="button" aria-pressed="true">Dropdown Viewer</button>
+        <button id="btn-static" class="sort-btn" type="button" aria-pressed="false">All Years List</button>
+      </div>
+    </div>
 
     <!-- MODE 1: DROPDOWN VIEWER -->
     <section id="dropdown-view">
       <div class="dropdown-bar">
         <div class="select-wrapper">
-          <label for="alarm-select">Select Year:</label>
+          <label for="alarm-select">Year</label>
           <select id="alarm-select"></select>
         </div>
         <a id="direct-link" href="../alarm2026.html" target="_blank" rel="noopener" class="open-direct">
-          Open Full Page ↗
+          Open Full Page &#8599;
         </a>
       </div>
 
@@ -283,12 +216,11 @@
 
     <!-- MODE 2: STATIC CARDS VIEW -->
     <section id="static-view" class="hidden">
-      <div id="alarm-grid" class="grid"></div>
+      <div id="alarm-grid" class="seasons-grid"></div>
     </section>
-  </div>
+  </main>
 
   <script>
-    // Current year points to the parent folder (../alarm2026.html); archives stay in this folder
     const alarmFiles = [
       { file: "../alarm2026.html", year: "2026", label: "Current Season Alarm", isCurrent: true },
       { file: "alarm2025.html",    year: "2025", label: "Archived Alarm Standings", isCurrent: false },
@@ -305,36 +237,32 @@
     const alarmGrid = document.getElementById("alarm-grid");
 
     function init() {
-      alarmFiles.forEach((item) => {
-        // 1. Dropdown option
+      alarmFiles.forEach(function (item) {
         const option = document.createElement("option");
         option.value = item.file;
-        option.textContent = item.isCurrent ? `Alarm ${item.year} (Current)` : `Alarm ${item.year}`;
+        option.textContent = item.isCurrent ? "Alarm " + item.year + " (Current)" : "Alarm " + item.year;
         alarmSelect.appendChild(option);
 
-        // 2. Static card
         const card = document.createElement("a");
         card.href = item.file;
-        card.className = item.isCurrent ? "card featured" : "card";
-        card.innerHTML = `
-          <div>
-            <div class="card-year">${item.year}</div>
-            <div class="card-label">${item.label}</div>
-          </div>
-          <div class="card-footer">
-            <span>${item.isCurrent ? "View Current Standings" : "View Archive"}</span>
-            <span>→</span>
-          </div>
-        `;
+        card.className = item.isCurrent ? "season-card featured" : "season-card";
+        card.innerHTML =
+          '<div>' +
+            '<div class="card-year">' + item.year + '</div>' +
+            '<div class="card-label">' + item.label + '</div>' +
+          '</div>' +
+          '<div class="card-footer">' +
+            '<span>' + (item.isCurrent ? 'View Current Standings' : 'View Archive') + '</span>' +
+            '<span>&rarr;</span>' +
+          '</div>';
         alarmGrid.appendChild(card);
       });
 
-      // Default to the current year (isCurrent), or honor ?file= param
       const params = new URLSearchParams(window.location.search);
       const requestedFile = params.get("file");
-      const currentItem = alarmFiles.find((a) => a.isCurrent) || alarmFiles[0];
+      const currentItem = alarmFiles.find(function (a) { return a.isCurrent; }) || alarmFiles[0];
 
-      if (requestedFile && alarmFiles.some((a) => a.file === requestedFile)) {
+      if (requestedFile && alarmFiles.some(function (a) { return a.file === requestedFile; })) {
         loadArchive(requestedFile);
       } else {
         loadArchive(currentItem.file);
@@ -352,22 +280,20 @@
     }
 
     function setView(mode) {
-      if (mode === "dropdown") {
-        dropdownView.classList.remove("hidden");
-        staticView.classList.add("hidden");
-        btnDropdown.classList.add("active");
-        btnStatic.classList.remove("active");
-      } else {
-        dropdownView.classList.add("hidden");
-        staticView.classList.remove("hidden");
-        btnStatic.classList.add("active");
-        btnDropdown.classList.remove("active");
-      }
+      const isDropdown = mode === "dropdown";
+      dropdownView.classList.toggle("hidden", !isDropdown);
+      staticView.classList.toggle("hidden", isDropdown);
+      btnDropdown.classList.toggle("active", isDropdown);
+      btnStatic.classList.toggle("active", !isDropdown);
+      btnDropdown.setAttribute("aria-pressed", String(isDropdown));
+      btnStatic.setAttribute("aria-pressed", String(!isDropdown));
     }
 
-    alarmSelect.addEventListener("change", (e) => loadArchive(e.target.value));
-    btnDropdown.addEventListener("click", () => setView("dropdown"));
-    btnStatic.addEventListener("click", () => setView("static"));
+    alarmSelect.addEventListener("change", function (e) {
+      loadArchive(e.target.value);
+    });
+    btnDropdown.addEventListener("click", function () { setView("dropdown"); });
+    btnStatic.addEventListener("click", function () { setView("static"); });
 
     init();
   </script>
