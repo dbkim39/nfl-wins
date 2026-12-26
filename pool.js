@@ -122,6 +122,10 @@
     var rec = formatRecord(t);
     var statusDot = "";
     var streakHtml = "";
+    var pickNum = opts.picks && opts.picks[abbr];
+    var pickHtml = pickNum
+      ? '<span class="team-pick" title="Drafted #' + pickNum + ' overall">Pick #' + pickNum + "</span>"
+      : "";
 
     if (!opts.compact) {
       var streak = formatStreak(Number(t.Streak) || 0);
@@ -134,8 +138,10 @@
       }
     }
 
+    var titleText = (t.Name || abbr) + " (" + rec + ")" + (pickNum ? " — Pick #" + pickNum : "");
+
     return (
-      '<div class="team-chip" title="' + escapeHtml((t.Name || abbr) + " (" + rec + ")") + '">' +
+      '<div class="team-chip" title="' + escapeHtml(titleText) + '">' +
         statusDot +
         '<img class="team-logo" src="' + logoUrl(abbr, opts.logoBase) + '" alt="' + escapeHtml(t.Name || abbr) + '" loading="lazy" />' +
         '<div class="team-rec-stack">' +
@@ -144,6 +150,7 @@
             streakHtml +
           "</div>" +
           '<span class="team-record">' + escapeHtml(rec) + "</span>" +
+          pickHtml +
         "</div>" +
       "</div>"
     );
@@ -157,6 +164,10 @@
     var homeRec = (t.HomeWins || 0) + "-" + (t.HomeLosses || 0) + (t.HomeTies ? "-" + t.HomeTies : "");
     var awayRec = (t.AwayWins || 0) + "-" + (t.AwayLosses || 0) + (t.AwayTies ? "-" + t.AwayTies : "");
     var status = teamStatus(t);
+    var pickNum = opts.picks && opts.picks[t.Team];
+    var pickTag = pickNum
+      ? '<span class="status-tag pick">Pick #' + pickNum + "</span>"
+      : "";
     var statusBadge = status
       ? '<span class="status-tag ' + status.key + '">' + escapeHtml(status.label) + "</span>"
       : "";
@@ -167,6 +178,7 @@
         '<div class="detail-team-info">' +
           '<div class="detail-team-name">' +
             "<span>" + escapeHtml(t.Name || t.Team) + "</span>" +
+            pickTag +
             statusBadge +
           "</div>" +
           '<div class="detail-team-splits">' +
@@ -304,7 +316,8 @@
       tieLabel: config.tieLabel || "Ties",
       tieShort: config.tieShort || config.tieLabel || "T",
       compact: Boolean(config.compact),
-      isFinal: Boolean(config.isFinal)
+      isFinal: Boolean(config.isFinal),
+      picks: config.picks || null
     };
 
     var currentSort = "standings";

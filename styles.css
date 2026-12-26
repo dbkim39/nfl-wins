@@ -532,6 +532,8 @@ body {
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .team-streak {
@@ -955,4 +957,34 @@ body {
 .in-iframe .main-container {
   padding-top: 12px;
 }
+
+/* ==================== DRAFT PICK BADGES ==================== */
+.team-pick {
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--navy-800);
+  background: #e6eef7;
+  border: 1px solid #d2dfee;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.status-tag.pick {
+  background: #e6eef7;
+  color: var(--navy-800);
+}
+
+@media (min-width: 760px) {
+  .team-pick {
+    font-size: 0.64rem;
+    padding: 0px 4px;
+    margin-top: 1px;
+  }
+}
+
+
 
